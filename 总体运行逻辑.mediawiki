@@ -1,0 +1,18 @@
+系统是“ESP-IDF 多任务 + LVGL UI + LovyanGFX 屏幕驱动 + SD/网络/音频外设”的组合。上电后先由一个主任务初始化外设和 UI，然后持续运行 LVGL 定时器循环；网络流、SD 读写、WAV 播放分别由独立任务处理，避免阻塞界面。
+```mermaid
+flowchart TD
+    A[app_main] --> B[lvgl_task]
+    B --> C[audio_init]
+    B --> D[sd_init]
+    B --> E[net_start]
+    B --> F[build_ui]
+    B --> G[album_init]
+    B --> H[music_init]
+    E --> I[stream_task]
+    I --> J[on_frame]
+    J --> K[app_draw_video]
+    J --> L[sd_save_frame]
+    H --> M[audio_wav_play]
+    M --> N[wav_player_task]
+    G --> O[decode_master]
+```
